@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlateWatch</title>
+<style>
+:root{--road:#2b3138;--lane:#e8ebee;--sign:#f5c400;--ink:#14171a;--panel:#384049}
+*{box-sizing:border-box}
+body{margin:0;background:var(--road);color:var(--lane);font:16px/1.5 system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:4px dashed var(--lane)}
+h1{margin:0;font:700 2rem "Arial Narrow",sans-serif}
+main{display:grid;grid-template-columns:2fr 1fr;gap:24px;padding:24px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+button,input,select,a.btn{font:inherit;padding:8px 14px;border:0;border-radius:4px;background:var(--panel);color:var(--lane);text-decoration:none}
+button{background:var(--sign);color:var(--ink);cursor:pointer}
+img{width:100%;min-height:240px;background:#000}
+ul{list-style:none;padding:0;max-height:70vh;overflow:auto}
+li{margin-bottom:12px}
+.plate{display:block;background:var(--sign);color:var(--ink);border:3px solid var(--ink);outline:2px solid var(--sign);border-radius:6px;padding:4px 12px;font:700 1.7rem "Arial Narrow",monospace;letter-spacing:3px;text-align:center}
+.unread{background:var(--lane);outline-color:var(--lane);font-size:1.1rem}
+</style>
+<header><h1>PlateWatch</h1></header>
+<main>
+<section>
+<div class="bar"><input type="file" id="file" accept="video/*"><button id="play">Track video</button><button id="cam">Use camera</button></div>
+<img id="feed" alt="Tracked video appears here after you choose a source">
+<p id="msg" role="status"></p>
+</section>
+<aside>
+<div class="bar"><input id="q" placeholder="Search plate"><select id="type" aria-label="Vehicle type"><option value="">All vehicles</option><option>car</option><option>motorcycle</option><option>truck</option><option>bus</option><option>bicycle</option></select><a class="btn" href="/api/export">Download CSV</a></div>
+<p id="count"></p><ul id="list"></ul>
+</aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function start(body){
+  try{ const r=await fetch('/source',{method:'POST',body}); if(!r.ok) throw 0; $('feed').src='/video?'+Date.now(); $('msg').textContent='Tracking started'; }
+  catch(e){ $('msg').textContent='Could not start tracking. Check that the vision service is running and try again.'; }
+}
+$('play').onclick=()=>{const f=$('file').files[0]; if(!f){$('msg').textContent='Choose a video file first';return} const d=new FormData(); d.append('video',f); start(d)};
+$('cam').onclick=()=>start(new FormData());
+async function refresh(){
+  const all=await (await fetch('/api/records')).json();
+  const rows=all.filter(r=>r.plate.includes($('q').value.toUpperCase())&&(!$('type').value||r.type===$('type').value)).reverse();
+  $('count').textContent=rows.length+' vehicles';
+  $('list').replaceChildren(...rows.map(r=>{const li=document.createElement('li'),p=document.createElement('span'),s=document.createElement('small');
+    p.className='plate'+(r.plate?'':' unread'); p.textContent=r.plate||'Plate not read'; s.textContent=r.type+', first or best read at '+r.time; li.append(p,s); return li}));
+}
+setInterval(refresh,1500);
+</script></html>

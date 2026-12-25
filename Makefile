@@ -1,0 +1,10 @@
+run:
+	bash run.sh
+up:
+	docker compose up -d --build
+down:
+	docker compose down
+logs:
+	docker compose logs -f
+test:
+	pytest -q

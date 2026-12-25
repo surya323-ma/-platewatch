@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.so
+*.pt
+java/out/
+data/
+upload.*

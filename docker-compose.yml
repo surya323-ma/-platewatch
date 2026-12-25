@@ -1,0 +1,17 @@
+services:
+  vision:
+    build: {context: ., dockerfile: docker/vision.Dockerfile}
+    environment:
+      JAVA_URL: http://web:8080/api/records
+      APP_PASSWORD: ${APP_PASSWORD:?set APP_PASSWORD in .env}
+    restart: unless-stopped
+  web:
+    build: {context: ., dockerfile: docker/web.Dockerfile}
+    environment:
+      VISION_URL: http://vision:5000
+      APP_PASSWORD: ${APP_PASSWORD:?set APP_PASSWORD in .env}
+    ports: ["${BIND_IP:-127.0.0.1}:8080:8080"]
+    volumes: ["records:/app/data"]
+    restart: unless-stopped
+volumes:
+  records:
