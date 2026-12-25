@@ -1,0 +1,6 @@
+ultralytics
+easyocr
+flask
+requests
+opencv-python
+lap
